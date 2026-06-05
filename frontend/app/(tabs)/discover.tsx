@@ -10,6 +10,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useRouter } from "expo-router";
 import { api } from "@/src/api/client";
 import { theme } from "@/src/theme";
+import FilterSheet, { Filters, DEFAULT_FILTERS, countActiveFilters } from "@/src/components/FilterSheet";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 const SWIPE_THRESHOLD = SCREEN_W * 0.28;
@@ -21,23 +22,36 @@ export default function Discover() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [idx, setIdx] = useState(0);
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [showFilters, setShowFilters] = useState(false);
 
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (f: Filters = filters) => {
     setLoading(true); setError(null);
     try {
-      const res = await api.discover();
+      const res = await api.discover({
+        min_age: f.min_age,
+        max_age: f.max_age,
+        denomination: f.denomination ?? undefined,
+        gender: f.gender ?? undefined,
+      });
       setProfiles(res); setIdx(0);
     } catch (e: any) {
       setError(e?.message || "Erro ao carregar");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [filters]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, []);
+
+  const applyFilters = (f: Filters) => {
+    setFilters(f);
+    load(f);
+  };
+  const activeCount = countActiveFilters(filters);
 
   const resetCard = () => {
     tx.value = 0; ty.value = 0;
@@ -101,9 +115,19 @@ export default function Discover() {
     <SafeAreaView style={styles.container} edges={["top"]} testID="discover-screen">
       <View style={styles.header}>
         <Text style={styles.brand}>Faith & Match</Text>
-        <Pressable testID="discover-refresh" onPress={load} hitSlop={12} style={styles.refresh}>
-          <Feather name="refresh-cw" size={20} color={theme.color.onSurface} />
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable testID="discover-filter" onPress={() => setShowFilters(true)} hitSlop={12} style={styles.refresh}>
+            <Feather name="sliders" size={20} color={theme.color.onSurface} />
+            {activeCount > 0 && (
+              <View style={styles.filterBadge}>
+                <Text style={styles.filterBadgeText}>{activeCount}</Text>
+              </View>
+            )}
+          </Pressable>
+          <Pressable testID="discover-refresh" onPress={() => load()} hitSlop={12} style={styles.refresh}>
+            <Feather name="refresh-cw" size={20} color={theme.color.onSurface} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.deck}>
@@ -118,8 +142,19 @@ export default function Discover() {
           <View style={styles.center} testID="discover-empty">
             <Feather name="heart" size={48} color={theme.color.brandSecondary} />
             <Text style={styles.emptyTitle}>Você caminhou bastante!</Text>
-            <Text style={styles.emptySub}>Volte mais tarde para novas conexões de fé.</Text>
-            <Pressable testID="discover-empty-refresh" onPress={load} style={styles.retry}><Text style={{ color: "#fff", fontWeight: "700" }}>Recarregar</Text></Pressable>
+            <Text style={styles.emptySub}>
+              {activeCount > 0
+                ? "Nenhum perfil com esses filtros. Tente ajustá-los para ver mais conexões."
+                : "Volte mais tarde para novas conexões de fé."}
+            </Text>
+            {activeCount > 0 && (
+              <Pressable testID="discover-empty-filters" onPress={() => setShowFilters(true)} style={styles.retry}>
+                <Text style={{ color: "#fff", fontWeight: "700" }}>Ajustar filtros</Text>
+              </Pressable>
+            )}
+            <Pressable testID="discover-empty-refresh" onPress={() => load()} style={[styles.retry, activeCount > 0 && styles.retrySecondary]}>
+              <Text style={{ color: activeCount > 0 ? theme.color.brandPrimary : "#fff", fontWeight: "700" }}>Recarregar</Text>
+            </Pressable>
           </View>
         ) : (
           <>
@@ -153,6 +188,13 @@ export default function Discover() {
           </Pressable>
         </View>
       )}
+
+      <FilterSheet
+        visible={showFilters}
+        initial={filters}
+        onClose={() => setShowFilters(false)}
+        onApply={applyFilters}
+      />
     </SafeAreaView>
   );
 }
@@ -203,7 +245,10 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.color.surface },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
   brand: { fontSize: 22, fontFamily: theme.font.serif, color: theme.color.brand, fontWeight: "700" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 4 },
   refresh: { padding: 8 },
+  filterBadge: { position: "absolute", top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: theme.color.brandPrimary, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  filterBadgeText: { color: "#fff", fontSize: 10, fontWeight: "800" },
   deck: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
   card: { width: SCREEN_W - 32, height: CARD_H, borderRadius: theme.radius.lg, overflow: "hidden", backgroundColor: theme.color.surfaceTertiary, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   absCard: { position: "absolute" },
@@ -229,6 +274,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
   errText: { color: theme.color.error, marginBottom: 12 },
   retry: { backgroundColor: theme.color.brandPrimary, paddingHorizontal: 20, paddingVertical: 12, borderRadius: theme.radius.pill, marginTop: 8 },
+  retrySecondary: { backgroundColor: "transparent", borderWidth: 1, borderColor: theme.color.brandPrimary },
   emptyTitle: { fontSize: 20, fontFamily: theme.font.serif, color: theme.color.onSurface, marginTop: 12 },
   emptySub: { color: theme.color.onSurfaceTertiary, textAlign: "center", paddingHorizontal: 32 },
 });

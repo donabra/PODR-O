@@ -101,3 +101,49 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Christian dating app (Tinder-style). User requested 'Filtros' (filters) for the discover feed - especially by Christian denomination, plus age range and gender."
+
+backend:
+  - task: "Discover endpoint with filter query params (min_age, max_age, denomination, gender)"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/discover already supports min_age, max_age, denomination, gender query params. Needs verification that filters correctly narrow results (e.g. denomination=Batista only returns Batista profiles, age range respected, gender filter works)."
+
+frontend:
+  - task: "Filter UI (FilterSheet) on discover screen"
+    implemented: true
+    working: "NA"
+    file: "src/components/FilterSheet.tsx, app/(tabs)/discover.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Added filter button (sliders icon) with active-count badge in discover header. Opens a bottom-sheet modal with gender (Todos/Mulheres/Homens), age range steppers (min/max), and denomination chips. Apply reloads feed with filters; Clear resets. Empty state suggests adjusting filters when active. Verified rendering via screenshot."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.1"
+  test_sequence: 1
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Discover endpoint with filter query params (min_age, max_age, denomination, gender)"
+    - "Filter UI (FilterSheet) on discover screen"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    -agent: "main"
+    -message: "Implemented discover filters (denomination focus + age range + gender). Backend /api/discover already accepts query params. Please test: 1) Backend - login as demo6@faithmatch.app / Demo@1234, call /api/discover with denomination=Batista and verify only Batista profiles return; test min_age/max_age narrowing; test gender filter. 2) Frontend - login, open filter sheet via sliders icon, select a denomination, apply, verify feed updates and badge count shows. Test credentials in /app/memory/test_credentials.md (all demo users password Demo@1234)."
