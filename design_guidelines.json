@@ -1,0 +1,166 @@
+{
+  "app_name": "Christian Dating App (Faith & Match)",
+  "personality": "3 Editorial Mobile LIGHT",
+  "personality_one_liner": "A peaceful, trustworthy, and warmly aesthetic space that centers faith and human connection without feeling like a clinical utility or a generic dating app.",
+  "color": {
+    "surface": "#FAF9F6",
+    "onSurface": "#2E2A29",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#2E2A29",
+    "surfaceTertiary": "#F4F0EB",
+    "onSurfaceTertiary": "#5C5552",
+    "surfaceInverse": "#2E2A29",
+    "onSurfaceInverse": "#FAF9F6",
+    "brand": "#C07765",
+    "brandPrimary": "#C07765",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#D89B8D",
+    "onBrandSecondary": "#2E2A29",
+    "brandTertiary": "#F4E4DF",
+    "onBrandTertiary": "#9A5545",
+    "success": "#728A6D",
+    "onSuccess": "#FFFFFF",
+    "warning": "#D19E53",
+    "onWarning": "#FFFFFF",
+    "error": "#A85C5C",
+    "onError": "#FFFFFF",
+    "border": "#E8E2D9",
+    "borderStrong": "#D6CFC4",
+    "divider": "#E8E2D9"
+  },
+  "typography": {
+    "displayFontFamily": "Playfair Display",
+    "textFontFamily": "Plus Jakarta Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous, breathable, and calm. Use md and lg padding to create serene white space. Keep elements neatly grouped but airy.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": 1,
+  "navigation": "bottom_tabs",
+  "icon_set": "Feather",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use subtle glass effect on the bottom tab bar to allow discovery cards to peek through.",
+      "Use glass containers for floating swipe action buttons (Pass, Like) layered over the hero card.",
+      "Apply glassmorphism to bottom-sheet handles/headers for filters."
+    ],
+    "dont's": [
+      "Do not over-blur text-heavy cards.",
+      "Do not use glass for simple list items or chat rows."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Onboarding & Auth",
+      "purpose": "Welcome users with a peaceful, divine-feeling landscape and offer straightforward Google or Email login.",
+      "states": {
+        "loading": "Subtle fade pulse on the brand wordmark",
+        "empty": "N/A",
+        "error": "Bottom sheet toast with muted red (error) background"
+      },
+      "layout": "Full-bleed background image (`verse_background`) layered with a top-to-bottom gradient scrim (transparent to 80% surfaceInverse). A prominent Serif wordmark at the top. At the bottom 1/3, stack large pill-shaped buttons for 'Continue with Google' (surface) and 'Continue with Email' (brandPrimary)."
+    },
+    {
+      "name": "Discover (Swipe)",
+      "purpose": "The core dating experience: view profiles one by one and make a gentle like/pass decision.",
+      "states": {
+        "loading": "Skeleton card with a soft shimmer",
+        "empty": "Peaceful illustration/icon with text 'You caught up! Come back later for more faithful connections.'",
+        "error": "Error message with a retry button"
+      },
+      "layout": "Full-screen edge-to-edge profile card using `react-native-reanimated` for swipe gestures. The card features a 100% height/width photo. A MANDATORY vertical gradient scrim (transparent -> 50% surfaceInverse -> 85% surfaceInverse) is layered over the bottom 40% of the photo. Over this dark scrim, display the Name (Serif, xl), Age, Denomination, and a highlighted favorite Bible verse. Floating action buttons (X and Heart) sit just above the bottom tab bar inside circular glass or brandTertiary containers."
+    },
+    {
+      "name": "Match Celebration",
+      "purpose": "Celebrate a mutual connection in a dignified, warm way.",
+      "states": {
+        "loading": "N/A",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Full-screen modal. Split layout showing both user avatars overlapping slightly. Large Serif title 'It\\'s a Match!' or 'A Blessed Connection'. Primary button to 'Say Hello' (brandPrimary) and secondary 'Keep Exploring' text link."
+    },
+    {
+      "name": "Matches & Chat List",
+      "purpose": "List active conversations and new connections.",
+      "states": {
+        "loading": "Skeleton rows of avatars and text",
+        "empty": "Subtle Feather icon with text 'No matches yet. Keep praying and swiping!'",
+        "error": "Error toast with a retry icon"
+      },
+      "layout": "Standard list layout with `lg` padding. Top section is a horizontal scroll of 'New Matches' (circular avatars). Below is a vertical list of active chats: avatar, name (Sans, base, 500), and message preview (Sans, base, 400). Use `divider` sparingly between rows."
+    },
+    {
+      "name": "Profile",
+      "purpose": "Showcase the user's identity, photos, and faith details.",
+      "states": {
+        "loading": "Spinner centered on the screen",
+        "empty": "N/A",
+        "error": "Text asking to reload profile data"
+      },
+      "layout": "Scrollable view. Top hero image with a soft gradient fade into the surface color. Name and age in Serif `2xl`. Below, use `surfaceTertiary` chips to display Denomination and Faith Level. Include a dedicated 'Verse of the Day' or 'Favorite Verse' card (surfaceSecondary with shadow 1) highlighting scripture in Serif font."
+    }
+  ],
+  "images": {
+    "profile_man": {
+      "url": "https://images.unsplash.com/photo-1767698037724-3ac0d226a470?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTJ8MHwxfHNlYXJjaHwxfHxhdHRyYWN0aXZlJTIweW91bmclMjBtYW4lMjBvdXRkb29yJTIwZ29sZGVuJTIwaG91ciUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDY5NjUzMnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Attractive young man outdoor golden hour portrait"
+    },
+    "profile_woman": {
+      "url": "https://images.unsplash.com/photo-1662850886700-4ec19bd30d11?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwxfHxiZWF1dGlmdWwlMjB5b3VuZyUyMHdvbWFuJTIwc21pbGluZyUyMGNvZmZlZSUyMHNob3AlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODA2OTY1MzJ8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Beautiful young woman smiling coffee shop portrait"
+    },
+    "verse_background": {
+      "url": "https://images.unsplash.com/photo-1622256013878-8df3b62e61ac?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMHN1bnJpc2UlMjBuYXR1cmUlMjBsYW5kc2NhcGUlMjB3YXJtJTIwbGlnaHR8ZW58MHx8fHwxNzgwNjk2NTMyfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Peaceful sunrise nature landscape warm light"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Read /app/design_guidelines.json for all layout and color decisions.",
+    "CRITICAL: Do NOT use blue, navy, purple, or indigo anywhere in the app. Stick to the provided warm terracotta/rose (`#C07765`) and neutral sand/pearl palette to ensure a peaceful, non-generic aesthetic.",
+    "CRITICAL: Ensure the Swipe/Discovery cards use full-bleed image backgrounds. A dark gradient scrim MUST be applied to the bottom 40% of the card to ensure white text overlay (Name, Age, Verse) remains highly legible (WCAG compliant).",
+    "Ensure touch targets are a minimum of 44x44pt. All actionable items should be wrapped in Pressable (no TouchableOpacity).",
+    "Use Playfair Display for key headings (Verses, Name on Swipe Card, Match Titles) and Plus Jakarta Sans for UI text and chat.",
+    "Include subtle haptics on the swipe actions (Left/Right) and when a match occurs.",
+    "Implement the layout with edge-to-edge design accounting for safe areas (Dynamic Island / notch)."
+  ],
+  "haptics": {
+    "swipe_left": "light",
+    "swipe_right": "medium",
+    "match_success": "success",
+    "button_press": "light"
+  }
+}
